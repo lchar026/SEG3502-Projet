@@ -5,13 +5,13 @@
 | Information | Valeur |
 | --- | --- |
 | Cours | SEG 3502 — Automne 2026 |
-| Professeur | *(à compléter)* |
+| Professeur | Kalonji Kalala |
 | Date de remise | 4 décembre 2026 |
 | Numéro du livrable | 2 |
 
 | Membre | GitHub | # étudiant |
 | --- | --- | --- |
-| Luc Charbonneau | `lchar026` | *(à compléter)* |
+| Luc Charbonneau | `lchar026` | 300417821 |
 | Layth Zoukaghe | *(à compléter)* | *(à compléter)* |
 
 ---
