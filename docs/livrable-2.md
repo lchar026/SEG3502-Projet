@@ -16,26 +16,16 @@
 
 ---
 
-## 1. Sommaire exécutif
+## 1. Équipe
 
-Ce document décrit la conception tactique du système de gestion d'événements de randonnée Cairn (CAR-HMS) : modèle du domaine par sous-domaine et réalisations UML des cas d'utilisation. Il s'adresse au professeur et à l'équipe de développement, et accompagne l'implémentation Kotlin du dépôt.
-
----
-
-## 2. Description de l'équipe et des rôles
-
-| Membre | Contributions principales | Heures estimées |
-| --- | --- | --- |
-| Luc Charbonneau | Workflow CI, sous-domaines `hikelifecycle` / `membership` / `trailcatalog` (diagrammes + code), réalisations UC `CreateHike`, `CancelHike`, `CloseHike`, `SignUpForHike`, `CancelSignUp`, `SendHikeReminder`, section hypothèses, squelette du document | *(à compléter)* |
-| Layth Zoukaghe | Sous-domaines `reporting` / `authentication` / `notifications` / `weather` (diagrammes + code), réalisations UC `BrowseHikes` (3), `RegisterHiker`, `UpdateHiker` (3), déclaration AI, références, finalisation du document | *(à compléter)* |
-
-Répartition approximativement égale (50/50) en points et en complexité.
+| Membre | Contributions |
+| --- | --- |
+| Luc Charbonneau | CI, sous-domaines `hikelifecycle` / `membership` / `trailcatalog`, UC `CreateHike`, `CancelHike`, `CloseHike`, `SignUpForHike`, `CancelSignUp`, `SendHikeReminder`, hypothèses |
+| Layth Zoukaghe | Sous-domaines `reporting` / `authentication` / `notifications` / `weather`, UC `BrowseHikes`, `RegisterHiker`, `UpdateHiker`, déclaration AI, références |
 
 ---
 
-## 3. Hypothèses et décisions de conception
-
-Les décisions suivantes ne découlent pas directement des contrats Cucumber ni des exigences, mais sont requises par la conception tactique.
+## 2. Hypothèses et décisions de conception
 
 1. **Agrégats et racines**
    - `Hike` (dans `hikelifecycle`) est racine : seule entité par laquelle on crée, modifie ou annule une randonnée. Les `Registration` sont **à l'intérieur de l'agrégat** `Hike` parce que leurs invariants (unicité du randonneur, respect de `maxParticipants`, bascule vers la liste d'attente) ne peuvent être garantis qu'en traversant le même état cohérent.
@@ -73,9 +63,9 @@ Les décisions suivantes ne découlent pas directement des contrats Cucumber ni 
 
 ---
 
-## 4. Modèle du domaine
+## 3. Modèle du domaine
 
-### 4.1 Sous-domaine `hikelifecycle` (cœur)
+### 3.1 Sous-domaine `hikelifecycle` (cœur)
 
 Agrégat racine : `Hike`. Les `Registration` vivent à l'intérieur de l'agrégat. Les références vers les autres sous-domaines (`Hiker`, `Trail`) sont modélisées par id.
 
@@ -144,7 +134,7 @@ classDiagram
 
 **Événements de domaine** : `HikeCreated`, `HikeCancelled`, `HikeClosed`, `HikerSignedUp`, `SignUpCancelled`, `ReminderSent`.
 
-### 4.2 Sous-domaine `membership`
+### 3.2 Sous-domaine `membership`
 
 Agrégat racine : `Hiker`. Contient le profil, le statut d'adhésion, le niveau de compétence et, pour les organisateurs, la certification.
 
@@ -207,7 +197,7 @@ classDiagram
 
 **Événements de domaine** : `HikerRegistered`, `MembershipStatusChanged`, `OrganizerCertificationGranted`.
 
-### 4.3 Sous-domaine `trailcatalog`
+### 3.3 Sous-domaine `trailcatalog`
 
 Agrégat racine : `Trail`. Les sentiers sont importés depuis la CCN ; le sous-domaine est **lecture seule** (pas de fabrique, pas de modification côté domaine).
 
@@ -259,23 +249,19 @@ classDiagram
 
 Note : la méthode `allowsHiking()` retourne `true` si `RANDONNEE ∈ permittedActivities`. Utilisée par `CreateHike` pour valider qu'un sentier CCN autorise la randonnée.
 
-### 4.4 Sous-domaine `reporting` — *(coéquipier)*
+### 3.4 Sous-domaine `reporting` — *(coéquipier)*
 
-### 4.5 Sous-domaine `authentication` — *(coéquipier)*
+### 3.5 Sous-domaine `authentication` — *(coéquipier)*
 
-### 4.6 Sous-domaine `notifications` — *(coéquipier)*
+### 3.6 Sous-domaine `notifications` — *(coéquipier)*
 
-### 4.7 Sous-domaine `weather` — *(coéquipier)*
+### 3.7 Sous-domaine `weather` — *(coéquipier)*
 
 ---
 
-## 5. Réalisations de cas d'utilisation
+## 4. Réalisations de cas d'utilisation
 
-Cas d'utilisation exclus (selon la consigne) : `Se connecter`, `Se déconnecter`, `Générer le rapport d'utilisation des sentiers`.
-
-Pour chaque cas d'utilisation, niveau 1 (vue d'ensemble façade + collaborations majeures) et niveau 2 (détail de chaque opération).
-
-### 5.1 `CreateHike`
+### 4.1 `CreateHike`
 
 **Niveau 1 — Vue d'ensemble**
 
@@ -326,7 +312,7 @@ sequenceDiagram
     HF-->>UC: Hike
 ```
 
-### 5.2 `CancelHike`
+### 4.2 `CancelHike`
 
 **Niveau 1**
 
@@ -363,7 +349,7 @@ sequenceDiagram
     HF->>Events: emit(HikeCancelled)
 ```
 
-### 5.3 `CloseHike`
+### 4.3 `CloseHike`
 
 **Niveau 1**
 
@@ -400,7 +386,7 @@ sequenceDiagram
     HF->>Events: emit(HikeClosed)
 ```
 
-### 5.4 `SignUpForHike`
+### 4.4 `SignUpForHike`
 
 **Niveau 1**
 
@@ -449,7 +435,7 @@ sequenceDiagram
     HF->>Events: emit(HikerSignedUp)
 ```
 
-### 5.5 `CancelSignUp`
+### 4.5 `CancelSignUp`
 
 **Niveau 1**
 
@@ -489,7 +475,7 @@ sequenceDiagram
     HF->>Events: emit(SignUpCancelled)
 ```
 
-### 5.6 `SendHikeReminder`
+### 4.6 `SendHikeReminder`
 
 **Niveau 1**
 
@@ -542,31 +528,29 @@ sequenceDiagram
     Note over HF: emit(ReminderSent)
 ```
 
-### 5.7 `BrowseHikes` — *(coéquipier)*
+### 4.7 `BrowseHikes` — *(coéquipier)*
 
-### 5.8 `RegisterHiker` — *(coéquipier)*
+### 4.8 `RegisterHiker` — *(coéquipier)*
 
-### 5.9 `UpdateHiker` — *(coéquipier)*
-
----
-
-## 6. Déclaration d'utilisation de l'AI générative
-
-*(section à compléter par le coéquipier — décrire quels outils ont été utilisés, pour quoi, et comment les contributions ont été vérifiées)*
+### 4.9 `UpdateHiker` — *(coéquipier)*
 
 ---
 
-## 7. Références
+## 5. Déclaration d'utilisation de l'AI générative
 
-*(section à compléter par le coéquipier)*
-
-- Projet exemple : [SEG3102Fall2026/auction-system-tutorials — branche `uc_realization`](https://github.com/SEG3102Fall2026/auction-system-tutorials/tree/uc_realization)
+*(à compléter)*
 
 ---
 
-## 8. Intégration continue (bonus)
+## 6. Références
 
-Workflow GitHub Actions : `.github/workflows/contracts.yml` (déclenchement manuel).
+- [SEG3102Fall2026/auction-system-tutorials — branche `uc_realization`](https://github.com/SEG3102Fall2026/auction-system-tutorials/tree/uc_realization)
 
-- **Premier run (tous les contrats échouent, pré-implémentation)** : [run #46066833147](https://github.com/lchar026/SEG3502-Projet/actions/runs/46066833147) — 46 scénarios, 46 échecs
-- **Run final (tous les contrats réussissent)** : *(à insérer à la fin)*
+---
+
+## 7. Intégration continue (bonus)
+
+Workflow : `.github/workflows/contracts.yml` (déclenchement manuel).
+
+- Premier run (pré-implémentation) : [run #46066833147](https://github.com/lchar026/SEG3502-Projet/actions/runs/46066833147) — 46 échecs
+- Run final : *(à insérer)*
