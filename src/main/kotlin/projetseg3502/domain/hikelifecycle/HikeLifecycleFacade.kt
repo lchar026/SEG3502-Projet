@@ -86,4 +86,7 @@ class HikeLifecycleFacade(
     }
 
     fun find(hikeId: HikeId): Hike? = hikeRepository.findById(hikeId)
+    fun listAll(): List<Hike> = hikeRepository.findAll()
+
+    
 }
