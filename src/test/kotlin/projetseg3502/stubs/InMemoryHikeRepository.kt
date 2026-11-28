@@ -26,6 +26,9 @@ class InMemoryHikeRepository : HikeRepository {
         storage.values.filter {
             it.status != HikeStatus.ANNULEE && it.date.date() == date.plusDays(1)
         }
+        
+    override fun findAll(): List<Hike> = storage.values.toList()
+
 
     fun clear() = storage.clear()
     fun all(): Collection<Hike> = storage.values
