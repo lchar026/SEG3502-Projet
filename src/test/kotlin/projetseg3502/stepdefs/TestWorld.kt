@@ -26,7 +26,7 @@ import projetseg3502.stubs.StubHikeFactory
 import projetseg3502.stubs.StubHikerFactory
 import projetseg3502.application.usecases.implementation.RegisterHikerImpl
 import projetseg3502.application.usecases.implementation.UpdateHikerImpl
-
+import projetseg3502.application.usecases.implementation.BrowseHikesImpl
 class TestWorld {
     val clock = StubClock()
     val events = RecordingEventEmitter()
@@ -53,6 +53,7 @@ class TestWorld {
     val sendHikeReminder: SendHikeReminderImpl = SendHikeReminderImpl(hikeFacade, membershipFacade, email as EmailService, weather as WeatherService)
     val registerHiker = RegisterHikerImpl(membershipFacade)
     val updateHiker = UpdateHikerImpl(membershipFacade, clock)
+    val browseHikes = BrowseHikesImpl(hikeFacade, trailFacade, membershipFacade)
 
 
     var lastException: Throwable? = null
