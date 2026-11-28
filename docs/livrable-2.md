@@ -249,13 +249,111 @@ classDiagram
 
 Note : la méthode `allowsHiking()` retourne `true` si `RANDONNEE ∈ permittedActivities`. Utilisée par `CreateHike` pour valider qu'un sentier CCN autorise la randonnée.
 
-### 3.4 Sous-domaine `reporting` — *(coéquipier)*
+### 3.4 Sous-domaine `reporting` (Support)
 
-### 3.5 Sous-domaine `authentication` — *(coéquipier)*
+Le sous-domaine `reporting` est un sous-domaine de **support** chargé de produire les rapports administratifs du club, en particulier le rapport d'utilisation des sentiers sur une période donnée (nombre de randonnées planifiées, nombre total de participants et taux ou nombre de randonnées annulées). Il agrège en lecture seule les données provenant du cycle de vie des randonnées (`hikelifecycle`) et du catalogue des sentiers (`trailcatalog`) sans en modifier l'état.
 
-### 3.6 Sous-domaine `notifications` — *(coéquipier)*
+```mermaid
+classDiagram
+    class ReportingFacade {
+        +generateTrailUsageReport(period: DatePeriod) TrailUsageReport
+    }
+    class TrailUsageReport {
+        +DatePeriod period
+        +List~TrailUsageEntry~ entries
+        +int totalHikes
+        +int totalParticipants
+        +int cancelledHikes
+    }
+    class TrailUsageEntry {
+        +TrailId trailId
+        +String trailName
+        +int hikeCount
+        +int participantCount
+        +int cancelledCount
+    }
+    class DatePeriod {
+        +LocalDate startDate
+        +LocalDate endDate
+    }
+    ReportingFacade --> TrailUsageReport : produit
+    TrailUsageReport *-- TrailUsageEntry
+    TrailUsageReport --> DatePeriod
+```
 
-### 3.7 Sous-domaine `weather` — *(coéquipier)*
+### 3.5 Sous-domaine `authentication` (Générique)
+
+Le sous-domaine `authentication` est un sous-domaine **générique** qui gère l'authentification des utilisateurs (connexion, déconnexion, gestion de session) ainsi que le contrôle d'accès fondé sur les rôles du système : visiteur, randonneur, organisateur et administrateur. Comme il ne comporte pas d'avantage concurrentiel propre au club, il repose sur une solution standard éprouvée (telle que Spring Security) plutôt que sur un développement sur mesure.
+
+```mermaid
+classDiagram
+    class AuthenticationService {
+        <<interface>>
+        +authenticate(email: Email, rawPassword: String) AuthSession
+        +logout(sessionId: String) void
+        +hasRole(hikerId: HikerId, role: SystemRole) boolean
+    }
+    class AuthSession {
+        +String sessionId
+        +HikerId hikerId
+        +Set~SystemRole~ roles
+        +LocalDateTime expiresAt
+    }
+    class SystemRole {
+        <<enumeration>>
+        VISITEUR
+        RANDONNEUR
+        ORGANISATEUR
+        ADMINISTRATEUR
+    }
+    AuthenticationService --> AuthSession : émet
+    AuthSession --> SystemRole
+```
+
+### 3.6 Sous-domaine `notifications` (Générique)
+
+Le sous-domaine `notifications` est un sous-domaine **générique** responsable de l'envoi des communications par courriel aux randonneurs lors des événements clés du domaine : confirmations d'inscription, attribution d'une position en liste d'attente, rappels avant une randonnée et avis d'annulation. Il délègue l'acheminement technique à un service de messagerie externe (`EmailService`) sans embarquer de logique métier propre au club.
+
+```mermaid
+classDiagram
+    class EmailService {
+        <<interface>>
+        +sendEmail(recipient: Email, subject: String, body: String) void
+    }
+    class NotificationDispatcher {
+        +onHikerSignedUp(event: HikerSignedUp) void
+        +onHikeCancelled(event: HikeCancelled) void
+        +sendReminder(recipient: Email, hikeDetails: String, weatherAlert: String?) void
+    }
+    class EmailMessage {
+        +Email to
+        +String subject
+        +String body
+    }
+    NotificationDispatcher --> EmailService : délègue
+    NotificationDispatcher ..> EmailMessage : construit
+```
+
+### 3.7 Sous-domaine `weather` (Générique)
+
+Le sous-domaine `weather` est un sous-domaine **générique** qui fournit les prévisions météorologiques au point de départ d'un sentier pour une date donnée afin d'enrichir les rappels envoyés aux participants. Il s'appuie sur un fournisseur météorologique externe (`WeatherService`) et applique une dégradation gracieuse : en cas d'indisponibilité du service externe, les rappels sont tout de même expédiés sans avertissement météorologique.
+
+```mermaid
+classDiagram
+    class WeatherService {
+        <<interface>>
+        +getForecast(trailId: TrailId, date: LocalDate) WeatherForecast?
+    }
+    class WeatherForecast {
+        +TrailId trailId
+        +LocalDate date
+        +String condition
+        +double temperatureCelsius
+        +boolean isHazardous
+    }
+    WeatherService --> WeatherForecast : retourne
+```
+
 
 ---
 
@@ -528,23 +626,181 @@ sequenceDiagram
     Note over HF: emit(ReminderSent)
 ```
 
-### 4.7 `BrowseHikes` — *(coéquipier)*
+### 4.7 Cas d'utilisation `BrowseHikes`
 
-### 4.8 `RegisterHiker` — *(coéquipier)*
+#### Niveau 1 — Vue d'ensemble (Architecture)
 
-### 4.9 `UpdateHiker` — *(coéquipier)*
+```mermaid
+sequenceDiagram
+    actor Utilisateur
+    participant App as BrowseHikesImpl
+    participant HikeFacade as HikeLifecycleFacade
+    participant TrailFacade as TrailCatalogFacade
+    participant MemberFacade as MembershipFacade
+
+    Utilisateur->>App: listOpenHikes() / searchHikes(query) / listHikesMatchingHikerSkill(query)
+    alt Recherche ou consultation ouverte
+        App->>HikeFacade: listAll()
+        App->>TrailFacade: listAll()
+    else Filtrage selon le niveau du randonneur
+        App->>MemberFacade: find(hikerId)
+        App->>HikeFacade: listAll()
+        App->>TrailFacade: listAll()
+    end
+    App-->>Utilisateur: Liste filtrée et triée des randonnées ouvertes
+```
+
+#### Niveau 2 — Logique détaillée
+
+```mermaid
+sequenceDiagram
+    participant App as BrowseHikesImpl
+    participant HikeRepo as HikeRepository
+    participant TrailRepo as TrailRepository
+    participant MemberRepo as HikerRepository
+
+    App->>MemberRepo: findById(hikerId)
+    MemberRepo-->>App: hiker
+    alt Statut d'adhésion != ACTIF
+        App-->>App: lastResults = emptyList()
+    else Statut d'adhésion == ACTIF
+        App->>HikeRepo: findAll()
+        HikeRepo-->>App: hikes
+        App->>TrailRepo: findAll()
+        TrailRepo-->>App: trails
+        loop Pour chaque randonnée
+            App->>App: Vérifier status == OUVERTE et trail.difficulty.requiredLevel() >= hiker.skillLevel
+        end
+        App->>App: Trier par startDateTime croissant
+    end
+```
+
+---
+
+### 4.8 Cas d'utilisation `RegisterHiker`
+
+#### Niveau 1 — Vue d'ensemble (Architecture)
+
+```mermaid
+sequenceDiagram
+    actor Visiteur
+    participant App as RegisterHikerImpl
+    participant MemberFacade as MembershipFacade
+    participant Emitter as DomainEventEmitter
+
+    Visiteur->>App: register(RegisterHikerDto)
+    App->>App: Vérifier waiverAccepted == true
+    App->>MemberFacade: registerHiker(profile, invitationCode)
+    MemberFacade->>Emitter: emit(HikerRegistered)
+    MemberFacade-->>App: Hiker (statut TEMPORAIRE)
+    App-->>Visiteur: Compte créé
+```
+
+#### Niveau 2 — Logique détaillée
+
+```mermaid
+sequenceDiagram
+    participant App as RegisterHikerImpl
+    participant Facade as MembershipFacade
+    participant Repo as HikerRepository
+    participant Factory as HikerFactory
+    participant Clock as Clock
+    participant Emitter as DomainEventEmitter
+
+    App->>App: require(request.waiverAccepted)
+    App->>Facade: registerHiker(profile, invitationCode)
+    Facade->>Repo: isInvitationCodeValid(invitationCode)
+    Repo-->>Facade: true
+    Facade->>Repo: findByEmail(profile.email)
+    Repo-->>Facade: null
+    Facade->>Clock: today()
+    Clock-->>Facade: currentDate
+    alt profile.isMinorOn(currentDate)
+        Facade->>Facade: require(profile.legalGuardian != null)
+    end
+    Facade->>Factory: create(profile, invitationCode)
+    Factory-->>Facade: hiker (TEMPORAIRE)
+    Facade->>Repo: save(hiker)
+    Facade->>Emitter: emit(HikerRegistered)
+```
+
+---
+
+### 4.9 Cas d'utilisation `UpdateHiker`
+
+#### Niveau 1 — Vue d'ensemble (Architecture)
+
+```mermaid
+sequenceDiagram
+    actor Acteur as Randonneur / Administrateur
+    participant App as UpdateHikerImpl
+    participant MemberFacade as MembershipFacade
+    participant Emitter as DomainEventEmitter
+
+    alt Mise à jour du profil
+        Acteur->>App: updateProfile(UpdateHikerProfileDto)
+        App->>MemberFacade: updateProfile(hikerId, updatedProfile)
+    else Changement de statut d'adhésion
+        Acteur->>App: updateMembershipStatus(UpdateMembershipStatusDto)
+        App->>MemberFacade: changeMembershipStatus(hikerId, newStatus, adminId)
+        MemberFacade->>Emitter: emit(MembershipStatusChanged)
+    else Attribution d'une certification d'organisateur
+        Acteur->>App: grantOrganizerCertification(GrantOrganizerCertificationDto)
+        App->>MemberFacade: grantOrganizerCertification(hikerId, certification, adminId)
+        MemberFacade->>Emitter: emit(OrganizerCertificationGranted)
+    end
+```
+
+#### Niveau 2 — Logique détaillée
+
+```mermaid
+sequenceDiagram
+    participant App as UpdateHikerImpl
+    participant Facade as MembershipFacade
+    participant Repo as HikerRepository
+    participant Hiker as Hiker
+    participant Clock as Clock
+    participant Emitter as DomainEventEmitter
+
+    Note over App,Emitter: Scénario : Attribution d'une certification d'organisateur
+    App->>App: require(adminId.isNotBlank() && adminId != hikerId)
+    App->>Clock: today()
+    Clock-->>App: today
+    App->>App: require(expiryDate.isAfter(today))
+    App->>App: require(certificateNumber !in issuedCertificates)
+    App->>Facade: grantOrganizerCertification(hikerId, certification, adminId)
+    Facade->>Repo: findById(hikerId)
+    Repo-->>Facade: hiker
+    Facade->>Hiker: grantCertification(certification)
+    Facade->>Repo: save(hiker)
+    Facade->>Emitter: emit(OrganizerCertificationGranted)
+```
+
 
 ---
 
 ## 5. Déclaration d'utilisation de l'AI générative
+Dans le cadre de ce livrable, un assistant d'intelligence artificielle générative (**Gemini**) a été utilisé comme outil d'aide au développement et à la documentation, conformément aux règles académiques du cours SEG3502 :
 
-*(à compléter)*
+* **Tâches assistées :**
+  * Génération des squelettes initiaux des définitions de pas Cucumber (`RegisterHikerSteps.kt`, `UpdateHikerSteps.kt`, `BrowseHikesSteps.kt`) à partir des fichiers `.feature` existants.
+  * Assistance à la rédaction des implémentations des cas d'utilisation (`RegisterHikerImpl.kt`, `UpdateHikerImpl.kt`, `BrowseHikesImpl.kt`) en respectant les façades et objets-valeurs du domaine déjà conçus.
+  * Mise en forme de la syntaxe des diagrammes de classes et de séquence en Mermaid pour les sections 3 et 4 du rapport.
+* **Vérification et validation humaine :**
+  * Chaque classe et chaque test généré a été relu, adapté aux conventions du dépôt et validé par l'exécution automatisée de la suite complète des **46 scénarios Cucumber** via Gradle et GitHub Actions (`contracts.yml`).
+  * Les diagrammes Mermaid ont été vérifiés manuellement afin d'assurer leur cohérence exacte avec les signatures et les règles d'affaires du code source.
+
+
 
 ---
 
 ## 6. Références
 
 - [SEG3102Fall2026/auction-system-tutorials — branche `uc_realization`](https://github.com/SEG3102Fall2026/auction-system-tutorials/tree/uc_realization)
+1. **Documentation officielle Kotlin (v2.0)** — Types de données, classes de valeurs (`@JvmInline value class`) et collections standard.
+2. **Documentation Cucumber-JVM & Gherkin (v7.18)** — Syntaxe Gherkin en français (`# language: fr`) et annotations `io.cucumber.java.fr`.
+3. **Documentation Mermaid.js** — Diagrammes de classes (`classDiagram`) et diagrammes de séquence (`sequenceDiagram`).
+4. **Spécifications du système CAR-HMS** — Documents de besoins et modèles du Livrable 1 du cours SEG3502 (Université d'Ottawa, Automne 2026).
 
 ---
 
@@ -553,4 +809,4 @@ sequenceDiagram
 Workflow : `.github/workflows/contracts.yml` (déclenchement manuel).
 
 - Premier run (pré-implémentation) : [run #46066833147](https://github.com/lchar026/SEG3502-Projet/actions/runs/46066833147) — 46 échecs
-- Run final : *(à insérer)*
+- Run final : * **Exécution réussie du workflow GitHub Actions (`contracts.yml` — 46/46 scénarios réussis) :** [Run #46105223116](https://github.com)
