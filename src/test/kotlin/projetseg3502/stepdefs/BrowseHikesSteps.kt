@@ -90,9 +90,11 @@ class BrowseHikesSteps(private val world: TestWorld) {
     }
 
     @Etantdonné("^(?:qu')?il existe plusieurs randonnées ouvertes$")
+    @Etantdonné("^(?:qu')?il existe des randonnées ouvertes$")
     fun existePlusieursOuvertes() {
         seedStandardCatalog()
     }
+
 
     @Etantdonné("^(?:qu')?il existe des randonnées ouvertes à différentes dates$")
     fun existeDifferentesDates() {
