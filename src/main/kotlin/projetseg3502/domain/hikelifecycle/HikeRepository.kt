@@ -8,4 +8,6 @@ interface HikeRepository {
     fun findByRegistrationId(registrationId: RegistrationId): Hike?
     fun findOpenHikesReachingDeadlineOn(date: LocalDate): List<Hike>
     fun findRemindersDueOn(date: LocalDate): List<Hike>
+    fun findAll(): List<Hike>
+
 }
