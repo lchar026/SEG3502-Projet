@@ -110,10 +110,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
         }
     }
 
-    @Alors("la demande est refusée")
-    fun demandeRefusee() {
-        assertNotNull(world.lastException, "La demande aurait dû être refusée")
-    }
+   
 
     @Etantdonné("qu'un administrateur {string} est connecté")
     fun adminConnecte(adminId: String) {
