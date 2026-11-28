@@ -12,7 +12,7 @@
 | Membre | GitHub | # étudiant |
 | --- | --- | --- |
 | Luc Charbonneau | `lchar026` | 300417821 |
-| Layth Zoukaghe | *(à compléter)* | *(à compléter)* |
+| Layth Zoukaghe | `lzoukagh` | 300567387 |
 
 ---
 
