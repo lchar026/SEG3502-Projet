@@ -110,7 +110,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
         }
     }
 
-    @Etantdonné("^(?:qu')?un administrateur \"([^\"]*)\" est connecté$")
+    @Etantdonné("un administrateur {string} est connecté")
     fun adminConnecte(adminId: String) {
         connectedActorId = adminId
         isAdmin = true
