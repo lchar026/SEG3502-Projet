@@ -110,13 +110,6 @@ class UpdateHikerSteps(private val world: TestWorld) {
         }
     }
 
-    @Etantdonné("un administrateur {string} est connecté")
-    fun adminConnecte(adminId: String) {
-        connectedActorId = adminId
-        isAdmin = true
-        seedHikerIfAbsent(adminId, MembershipStatus.ACTIF, SkillLevel.AVANCE)
-    }
-
     @Et("^(?:qu')?un randonneur \"([^\"]*)\" a une adhésion active$")
     fun randonneurAdhesionActive(hikerId: String) {
         targetHikerId = hikerId
@@ -136,7 +129,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
                 UpdateMembershipStatusDto(
                     hikerId = targetHikerId,
                     newStatus = statusStr,
-                    administratorId = connectedActorId,
+                    administratorId = currentAdminId(),
                 )
             )
         }
@@ -182,7 +175,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
                     issueDate = world.clock.today(),
                     expiryDate = LocalDate.parse(expiryStr),
                     organizerLevel = levelStr,
-                    administratorId = connectedActorId,
+                    administratorId = currentAdminId(),
                 )
             )
         }
@@ -207,7 +200,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
                     issueDate = LocalDate.of(2024, 1, 1),
                     expiryDate = LocalDate.parse(expiryStr),
                     organizerLevel = "intermédiaire",
-                    administratorId = connectedActorId,
+                    administratorId = currentAdminId(),
                 )
             )
         }
@@ -231,7 +224,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
                 issueDate = world.clock.today(),
                 expiryDate = LocalDate.of(2027, 12, 31),
                 organizerLevel = "intermédiaire",
-                administratorId = connectedActorId,
+                administratorId = currentAdminId(),
             )
         )
     }
@@ -247,12 +240,15 @@ class UpdateHikerSteps(private val world: TestWorld) {
                     issueDate = world.clock.today(),
                     expiryDate = LocalDate.of(2027, 12, 31),
                     organizerLevel = "intermédiaire",
-                    administratorId = connectedActorId,
-)
-)
-}
-}
-private fun seedHikerIfAbsent(id: String, status: MembershipStatus, level: SkillLevel) {
+                    administratorId = currentAdminId(),
+                )
+            )
+        }
+    }
+
+    private fun currentAdminId(): String =
+        world.hikersByAlias["admin"]?.id?.value ?: connectedActorId.ifBlank { "admin-1" }
+        private fun seedHikerIfAbsent(id: String, status: MembershipStatus, level: SkillLevel) {
 val existing = world.hikerRepository.findById(HikerId(id))
 if (existing != null) {
 world.currentHiker = existing
@@ -287,3 +283,4 @@ private fun parseStatus(raw: String): MembershipStatus = when (raw.uppercase()) 
 else -> MembershipStatus.fromString(raw)
 }
 }
+
