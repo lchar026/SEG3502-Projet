@@ -60,16 +60,17 @@ class BrowseHikesSteps(private val world: TestWorld) {
         assertEquals(results.sortedBy { it.date.startDateTime }, results)
     }
 
-    @Etantdonné("qu'aucune randonnée n'a le statut {string}")
+       @Etantdonné("qu'aucune randonnée n'a le statut {string}")
     fun aucuneRandonneeStatut(statusStr: String) {
         val closedHike = makeHike(
             id = "hike-closed",
             trailId = "trail-facile",
-            date = LocalDateTime.of(2026, 11, 10, 9, 0),
+            start = LocalDateTime.of(2026, 11, 10, 9, 0),
             status = HikeStatus.FERMEE,
         )
         world.hikeRepository.save(closedHike)
     }
+
 
     @Alors("le système retourne une liste vide")
     fun retourneListeVide() {
