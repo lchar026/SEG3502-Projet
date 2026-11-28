@@ -7,9 +7,8 @@ import io.cucumber.java.fr.Quand
 import projetseg3502.application.dtos.queries.RegisterHikerDto
 import projetseg3502.domain.membership.Email
 import projetseg3502.domain.membership.EmergencyContact
-import projetseg3502.domain.membership.Hiker
-import projetseg3502.domain.membership.HikerId
 import projetseg3502.domain.membership.HikerProfile
+import projetseg3502.domain.membership.InvitationCode
 import projetseg3502.domain.membership.MembershipStatus
 import projetseg3502.domain.membership.SkillLevel
 import java.time.LocalDate
@@ -25,7 +24,7 @@ class RegisterHikerSteps(private val world: TestWorld) {
     private var pendingGuardianName: String? = null
     private var pendingWaiverAccepted: Boolean = true
 
-    @Etantdonné("qu'un visiteur fournit un courriel valide {string} et un mot de passe")
+    @Etantdonné("^(?:qu')?un visiteur fournit un courriel valide \"([^\"]*)\" et un mot de passe$")
     fun visiteurFournitCourriel(email: String) {
         pendingEmail = email
         pendingInvitationCode = "INV-VALID"
@@ -47,14 +46,14 @@ class RegisterHikerSteps(private val world: TestWorld) {
         assertEquals(MembershipStatus.TEMPORAIRE, hiker.status)
     }
 
-    @Etantdonné("qu'un visiteur soumet un code d'invitation {string}")
+    @Etantdonné("^(?:qu')?un visiteur soumet un code d'invitation \"([^\"]*)\"$")
     fun visiteurSoumetCode(code: String) {
         pendingInvitationCode = code
     }
 
-    @Et("que ce code n'existe pas dans le système")
+    @Et("^(?:que )?ce code n'existe pas dans le système$")
     fun codeNexistePas() {
-        // Ne pas ajouter pendingInvitationCode dans world.hikerRepository
+        // Code volontairement absent de validCodes
     }
 
     @Quand("il tente de s'enregistrer")
@@ -69,14 +68,14 @@ class RegisterHikerSteps(private val world: TestWorld) {
         assertNotNull(world.lastException, "L'enregistrement aurait dû être refusé")
     }
 
-    @Etantdonné("qu'un visiteur mineur tente de s'enregistrer")
+    @Etantdonné("^(?:qu')?un visiteur mineur tente de s'enregistrer$")
     fun visiteurMineur() {
         pendingInvitationCode = "INV-VALID"
         world.hikerRepository.addValidCode(pendingInvitationCode)
         pendingDateOfBirth = world.clock.today().minusYears(16)
     }
 
-    @Et("qu'aucun nom de tuteur légal n'est fourni")
+    @Et("^(?:qu')?aucun nom de tuteur légal n'est fourni$")
     fun aucunTuteurLegal() {
         pendingGuardianName = null
     }
@@ -89,7 +88,7 @@ class RegisterHikerSteps(private val world: TestWorld) {
         }
     }
 
-    @Etantdonné("qu'un randonneur existe déjà avec le courriel {string}")
+    @Etantdonné("^(?:qu')?un randonneur existe déjà avec le courriel \"([^\"]*)\"$")
     fun randonneurExisteDeja(email: String) {
         pendingEmail = email
         pendingInvitationCode = "INV-VALID"
@@ -104,7 +103,7 @@ class RegisterHikerSteps(private val world: TestWorld) {
             skillLevel = SkillLevel.EXPERIMENTE,
             emergencyContact = EmergencyContact("Contact Urgence", "613-555-0199"),
         )
-        val existingHiker = world.hikerFactory.create(existingProfile, projetseg3502.domain.membership.InvitationCode(pendingInvitationCode))
+        val existingHiker = world.hikerFactory.create(existingProfile, InvitationCode(pendingInvitationCode))
         world.hikerRepository.seed(existingHiker)
     }
 
