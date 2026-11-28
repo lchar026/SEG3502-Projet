@@ -36,13 +36,11 @@ import kotlin.test.assertTrue
 
 class BrowseHikesSteps(private val world: TestWorld) {
 
-    private var activeHikerId: String = "hiker-123"
     private var lastSearchedTrail: String? = null
     private var lastSearchedDate: LocalDate? = null
-    private var lastSearchedDifficulty: String? = null
     private var hikerLevelForFilter: SkillLevel = SkillLevel.NOVICE
 
-    @Etantdonné("qu'il existe plusieurs randonnées ouvertes dans le système")
+    @Etantdonné("^(?:qu')?il existe plusieurs randonnées ouvertes dans le système$")
     fun plusieursRandonneesOuvertes() {
         seedStandardCatalog()
     }
@@ -60,7 +58,7 @@ class BrowseHikesSteps(private val world: TestWorld) {
         assertEquals(results.sortedBy { it.date.startDateTime }, results)
     }
 
-       @Etantdonné("qu'aucune randonnée n'a le statut {string}")
+    @Etantdonné("^(?:qu')?aucune randonnée n'a le statut \"([^\"]*)\"$")
     fun aucuneRandonneeStatut(statusStr: String) {
         val closedHike = makeHike(
             id = "hike-closed",
@@ -71,13 +69,12 @@ class BrowseHikesSteps(private val world: TestWorld) {
         world.hikeRepository.save(closedHike)
     }
 
-
     @Alors("le système retourne une liste vide")
     fun retourneListeVide() {
         assertTrue(world.browseHikes.lastResults.isEmpty())
     }
 
-    @Etantdonné("qu'il existe des randonnées avec les statuts {string}, {string} et {string}")
+    @Etantdonné("^(?:qu')?il existe des randonnées avec les statuts \"([^\"]*)\", \"([^\"]*)\" et \"([^\"]*)\"$")
     fun randonneesStatutsVaries(s1: String, s2: String, s3: String) {
         seedTrail("trail-1", "Sentier A", Difficulty.FACILE)
         world.hikeRepository.save(makeHike("h-open", "trail-1", LocalDateTime.of(2026, 11, 12, 9, 0), HikeStatus.OUVERTE))
@@ -92,22 +89,22 @@ class BrowseHikesSteps(private val world: TestWorld) {
         assertEquals(HikeStatus.OUVERTE, results.first().status)
     }
 
-    @Etantdonné("qu'il existe plusieurs randonnées ouvertes")
+    @Etantdonné("^(?:qu')?il existe plusieurs randonnées ouvertes$")
     fun existePlusieursOuvertes() {
         seedStandardCatalog()
     }
 
-    @Etantdonné("qu'il existe des randonnées ouvertes à différentes dates")
+    @Etantdonné("^(?:qu')?il existe des randonnées ouvertes à différentes dates$")
     fun existeDifferentesDates() {
         seedStandardCatalog()
     }
 
-    @Etantdonné("qu'il existe des randonnées de différentes difficultés")
+    @Etantdonné("^(?:qu')?il existe des randonnées de différentes difficultés$")
     fun existeDifferentesDifficultes() {
         seedStandardCatalog()
     }
 
-    @Etantdonné("qu'il existe des randonnées variées")
+    @Etantdonné("^(?:qu')?il existe des randonnées variées$")
     fun existeRandonneesVariees() {
         seedStandardCatalog()
     }
@@ -141,7 +138,6 @@ class BrowseHikesSteps(private val world: TestWorld) {
 
     @Quand("un utilisateur recherche des randonnées de difficulté {string}")
     fun rechercheParDifficulte(diffStr: String) {
-        lastSearchedDifficulty = diffStr
         world.browseHikes.searchHikes(BrowseHikesDto(difficulty = diffStr))
     }
 
@@ -173,19 +169,18 @@ class BrowseHikesSteps(private val world: TestWorld) {
         world.browseHikes.searchHikes(BrowseHikesDto(trailName = "Sentier Inexistant"))
     }
 
-    @Etantdonné("qu'un randonneur {string} de niveau {string} est connecté")
+    @Etantdonné("^(?:qu')?un randonneur \"([^\"]*)\" de niveau \"([^\"]*)\" est connecté$")
     fun randonneurNiveauConnecte(hikerId: String, levelStr: String) {
-        activeHikerId = hikerId
         hikerLevelForFilter = parseSkill(levelStr)
         seedHiker(hikerId, MembershipStatus.ACTIF, hikerLevelForFilter)
     }
 
-    @Et("qu'il existe des randonnées ouvertes de différentes difficultés")
+    @Et("^(?:qu')?il existe des randonnées ouvertes de différentes difficultés$")
     fun existeOuvertesDifferentesDifficultes() {
         seedStandardCatalog()
     }
 
-    @Et("qu'aucune randonnée ouverte de niveau {string} n'existe")
+    @Et("^(?:qu')?aucune randonnée ouverte de niveau \"([^\"]*)\" n'existe$")
     fun aucuneRandonneeNiveauExpert(levelStr: String) {
         seedTrail("trail-facile", "Sentier Facile", Difficulty.FACILE)
         world.hikeRepository.save(makeHike("h-1", "trail-facile", LocalDateTime.of(2026, 11, 20, 9, 0), HikeStatus.OUVERTE))
@@ -193,7 +188,8 @@ class BrowseHikesSteps(private val world: TestWorld) {
 
     @Quand("il demande les randonnées correspondant à son niveau")
     fun demandeRandonneesNiveau() {
-        world.browseHikes.listHikesMatchingHikerSkill(HikesForHikerDto(activeHikerId))
+        val hikerId = world.currentHiker?.id?.value ?: "hiker-123"
+        world.browseHikes.listHikesMatchingHikerSkill(HikesForHikerDto(hikerId))
     }
 
     @Alors("le système retourne les randonnées de difficulté {string} ou un niveau au-dessus")
@@ -227,10 +223,10 @@ class BrowseHikesSteps(private val world: TestWorld) {
                 length = LengthKm(5.0),
                 elevation = ElevationMeters(150),
                 permittedActivities = setOf(ActivityType.RANDONNEE),
-            )
-        )
-    }
-    private fun makeHike(id: String, trailId: String, start: LocalDateTime, status: HikeStatus): Hike {
+)
+)
+}
+private fun makeHike(id: String, trailId: String, start: LocalDateTime, status: HikeStatus): Hike {
 val hike = Hike(
 id = HikeId(id),
 organizerId = HikerId("org-1"),
@@ -258,7 +254,9 @@ dateOfBirth = LocalDate.of(1998, 1, 1),
 skillLevel = level,
 emergencyContact = EmergencyContact("Contact", "613-555-0002"),
 )
-world.hikerRepository.seed(Hiker(HikerId(id), profile, status))
+val hiker = Hiker(HikerId(id), profile, status)
+world.hikerRepository.seed(hiker)
+world.currentHiker = hiker
 }
 private fun parseSkill(raw: String): SkillLevel = when (raw.lowercase()) {
 "novice", "débutant", "debutant" -> SkillLevel.NOVICE
@@ -268,4 +266,3 @@ private fun parseSkill(raw: String): SkillLevel = when (raw.lowercase()) {
 else -> SkillLevel.fromString(raw)
 }
 }
-
