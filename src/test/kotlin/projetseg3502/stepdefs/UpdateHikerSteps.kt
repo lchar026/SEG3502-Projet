@@ -25,7 +25,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
     private var isAdmin: Boolean = false
     private var targetHikerId: String = ""
 
-    @Etantdonné("qu'un randonneur {string} est connecté")
+    @Etantdonné("^(?:qu')?un randonneur \"([^\"]*)\" est connecté$")
     fun randonneurConnecte(hikerId: String) {
         connectedActorId = hikerId
         isAdmin = false
@@ -33,7 +33,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
         seedHikerIfAbsent(hikerId, MembershipStatus.ACTIF, SkillLevel.NOVICE)
     }
 
-    @Etantdonné("qu'un randonneur {string} est connecté avec le niveau {string}")
+    @Etantdonné("^(?:qu')?un randonneur \"([^\"]*)\" est connecté avec le niveau \"([^\"]*)\"$")
     fun randonneurConnecteNiveau(hikerId: String, levelStr: String) {
         connectedActorId = hikerId
         isAdmin = false
@@ -110,22 +110,20 @@ class UpdateHikerSteps(private val world: TestWorld) {
         }
     }
 
-   
-
-    @Etantdonné("qu'un administrateur {string} est connecté")
+    @Etantdonné("^(?:qu')?un administrateur \"([^\"]*)\" est connecté$")
     fun adminConnecte(adminId: String) {
         connectedActorId = adminId
         isAdmin = true
         seedHikerIfAbsent(adminId, MembershipStatus.ACTIF, SkillLevel.AVANCE)
     }
 
-    @Et("qu'un randonneur {string} a une adhésion active")
+    @Et("^(?:qu')?un randonneur \"([^\"]*)\" a une adhésion active$")
     fun randonneurAdhesionActive(hikerId: String) {
         targetHikerId = hikerId
         seedHikerIfAbsent(hikerId, MembershipStatus.ACTIF, SkillLevel.NOVICE)
     }
 
-    @Et("qu'un randonneur {string} a une adhésion {string}")
+    @Etantdonné("^(?:qu')?un randonneur \"([^\"]*)\" a une adhésion \"([^\"]*)\"$")
     fun randonneurAdhesionStatut(hikerId: String, statusStr: String) {
         targetHikerId = hikerId
         seedHikerIfAbsent(hikerId, parseStatus(statusStr), SkillLevel.NOVICE)
@@ -152,7 +150,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
         assertEquals(parseStatus(expectedStatusStr), hiker.status)
     }
 
-    @Etantdonné("qu'un randonneur {string} est connecté sans rôle d'administrateur")
+    @Etantdonné("^(?:qu')?un randonneur \"([^\"]*)\" est connecté sans rôle d'administrateur$")
     fun randonneurSansAdmin(hikerId: String) {
         connectedActorId = hikerId
         isAdmin = false
@@ -220,7 +218,7 @@ class UpdateHikerSteps(private val world: TestWorld) {
         assertNotNull(world.lastException, "La certification aurait dû être refusée")
     }
 
-    @Etantdonné("qu'une certification avec le numéro {string} existe déjà")
+    @Etantdonné("^(?:qu')?une certification avec le numéro \"([^\"]*)\" existe déjà$")
     fun certificationExisteDeja(certNumber: String) {
         connectedActorId = "admin-1"
         isAdmin = true
@@ -249,13 +247,17 @@ class UpdateHikerSteps(private val world: TestWorld) {
                     issueDate = world.clock.today(),
                     expiryDate = LocalDate.of(2027, 12, 31),
                     organizerLevel = "intermédiaire",
-                  administratorId = connectedActorId,
+                    administratorId = connectedActorId,
 )
 )
 }
 }
 private fun seedHikerIfAbsent(id: String, status: MembershipStatus, level: SkillLevel) {
-if (world.hikerRepository.findById(HikerId(id)) != null) return
+val existing = world.hikerRepository.findById(HikerId(id))
+if (existing != null) {
+world.currentHiker = existing
+return
+}
 val profile = HikerProfile(
 email = Email("$id@uottawa.ca"),
 firstName = "Nom",
@@ -266,9 +268,9 @@ dateOfBirth = LocalDate.of(1998, 1, 1),
 skillLevel = level,
 emergencyContact = EmergencyContact("Contact", "613-555-0002"),
 )
-val hiker = world.hikerFactory.create(profile, projetseg3502.domain.membership.InvitationCode("INV-SEED"))
 val seeded = Hiker(HikerId(id), profile, status)
 world.hikerRepository.seed(seeded)
+world.currentHiker = seeded
 }
 private fun parseLevel(raw: String): SkillLevel = when (raw.uppercase()) {
 "DEBUTANT", "DÉBUTANT", "NOVICE" -> SkillLevel.NOVICE
@@ -285,4 +287,3 @@ private fun parseStatus(raw: String): MembershipStatus = when (raw.uppercase()) 
 else -> MembershipStatus.fromString(raw)
 }
 }
-                  
