@@ -1,0 +1,28 @@
+<header>
+  <h1>CAR-HMS</h1>
+  <nav>
+    <a routerLink="/hikes" routerLinkActive="active">Randonnées</a>
+    @if (session()?.role === 'ORGANIZER' || session()?.role === 'ADMIN') {
+      <a routerLink="/hikes/new" routerLinkActive="active">Créer</a>
+    }
+    @if (session()?.role === 'ADMIN') {
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    }
+    @if (session()?.hikerId) {
+      <a routerLink="/profile" routerLinkActive="active">Profil</a>
+    }
+  </nav>
+  <div class="user">
+    @if (session()) {
+      <span>{{ session()!.email }} ({{ session()!.role }})</span>
+      <button (click)="logout()">Déconnexion</button>
+    } @else {
+      <a routerLink="/login">Connexion</a>
+      <a routerLink="/register">S'inscrire</a>
+    }
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

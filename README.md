@@ -1,30 +1,72 @@
-# CAR-HMS — Livrable 1
+# CAR-HMS
 
-## Ce qui est fait
+Système de gestion des randonnées du club Cairn (SEG 3502).
 
-- Structure du domaine (7 sous-domaines avec README)
-- 9 interfaces de cas d'utilisation
-- 12 DTOs de requête
+## Démarrer en local
 
-## Ce qu'il reste à faire
+Sans base de données (H2 en mémoire) :
 
-### Code
-- `CarHmsApplication.kt` (point d'entrée Spring Boot)
-- Fichiers Cucumber `.feature` (environ 13) dans `src/test/resources/projetseg3502.contracts/`
+```bash
+./gradlew bootRun
+```
 
-### Rapport (PDF)
+L'app démarre sur `http://localhost:8080`. Profil actif par défaut : `local`.
 
-1. **Page couverture** — nom d'équipe, projet, date, cours, prof, membres + numéros d'étudiant, numéro du livrable
-2. **Sommaire exécutif** — 1-2 phrases : objectif du document, lecteur visé, résumé du contenu
-3. **Équipe et rôles** — tableau des membres avec les tâches faites par chacun (optionnel : % et heures)
-4. **Hypothèses** — liste des hypothèses faites pour combler les ambiguïtés du document des exigences (p. ex. les niveaux d'habileté sont des chaînes libres, la décharge pour mineur est enregistrée avec le nom du tuteur, etc.)
-5. **Diagramme de contexte** — CAR-HMS au centre, flèches vers les acteurs (Visiteur, Randonneur, Organisateur, Admin) et systèmes externes (CCN, Service météo)
-6. **Sous-domaines** — pour chacun des 7 : nom, classification (cœur/support/générique), justification
-7. **Analyse des cas d'utilisation** — 12 cas d'utilisation, chacun avec :
-   - Préconditions
-   - Étapes (flux principal + flux alternatifs)
-   - Postconditions
-8. **Références**
+## Démarrer avec Docker Compose (Postgres + web)
 
-### Bonus (facultatif, +10 %)
-Jusqu'à 5 lacunes/contradictions dans CAR-Req-01, avec citation et résolution.
+```bash
+docker compose up --build
+```
+
+- `postgres` : Postgres 16 sur le port 5432 (user/password/db = `carhms`).
+- `app` : l'application Spring Boot, profil `docker,jpa`, port 8080.
+- `web` : frontend Angular servi par Nginx sur le port 4200, proxy `/api` et `/admin` vers `app`.
+
+Pour tout arrêter et effacer le volume :
+
+```bash
+docker compose down -v
+```
+
+## Frontend en local (dev)
+
+```bash
+cd frontend
+npm install
+npx ng serve
+```
+
+L'app est disponible sur `http://localhost:4200` et appelle le backend sur `http://localhost:8080`.
+
+Comptes de démo seedés au démarrage :
+
+- `admin@cairn.ca` / `admin123`
+- `organizer@cairn.ca` / `org123`
+- `hiker@cairn.ca` / `hiker123`
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+Les scénarios Cucumber (français) se trouvent dans `src/test/resources/projetseg3502/contracts/`.
+
+## Structure
+
+- `src/main/kotlin/projetseg3502/domain/` — agrégats, objets-valeurs, façades (7 sous-domaines).
+- `src/main/kotlin/projetseg3502/application/` — cas d'utilisation, services (interfaces), DTOs.
+- `src/main/kotlin/projetseg3502/infrastructure/` — beans Spring, persistance JPA, services techniques.
+- `src/test/kotlin/projetseg3502/stepdefs/` — step defs Cucumber.
+- `src/test/kotlin/projetseg3502/stubs/` — stubs in-memory pour les tests.
+- `frontend/` — Angular 18 (standalone components, routage, services, auth via cookies).
+
+## Profils
+
+- `local` (défaut) : H2 en mémoire, mode PostgreSQL.
+- `docker` : connexion Postgres via variables d'environnement (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
+- `jpa` : active les adaptateurs JPA (sinon repos in-memory).
+
+## CI
+
+GitHub Actions — `.github/workflows/contracts.yml` exécute les scénarios Cucumber à chaque push.

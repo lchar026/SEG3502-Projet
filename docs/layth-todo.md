@@ -1,0 +1,79 @@
+# Livrable 3 — TODO Layth
+
+Luc a pris une plus grande part du scaffolding (backend complet + frontend) ; il te reste
+essentiellement la **vidéo de démonstration** et quelques finitions rédactionnelles.
+
+## 1. Vidéo de démonstration (MUST)
+
+- **Format** : écran enregistré, 5 à 10 minutes, voix off ou commentaire écrit à l'écran.
+- **Scénario suggéré** (couvre les UCs clés) :
+  1. Lancer `docker compose up --build` et montrer les 3 conteneurs (postgres, app, web).
+  2. Ouvrir `http://localhost:4200`.
+  3. Se connecter en tant que **hiker** (`hiker@cairn.ca` / `hiker123`), naviguer les randonnées,
+     filtrer par sentier/difficulté/date.
+  4. Ouvrir une randonnée, **s'inscrire**, puis **annuler** l'inscription.
+  5. Se déconnecter, se connecter en tant que **organizer** (`organizer@cairn.ca` / `org123`), créer
+     une nouvelle randonnée.
+  6. Se connecter en tant que **admin** (`admin@cairn.ca` / `admin123`), aller sur **Admin**, cliquer
+     « Fermer les inscriptions arrivées à échéance » et « Envoyer les rappels (J-1) ».
+  7. Montrer le dossier `/docs` et pointer `livrable-3.md` (justification architecturale).
+- **Livrer** : lien YouTube/Drive non-répertorié dans `docs/livrable-3.md` section finale.
+
+## 2. Déclaration d'utilisation de l'IA (MUST)
+
+- Annexe à ajouter dans `docs/livrable-3.md` (section 5).
+- Exigence uOttawa : lister les outils IA utilisés, pour quoi, et comment les sorties ont été vérifiées.
+- Suggestion : « Claude Code a été utilisé pour accélérer le scaffolding Spring Boot/Angular et la
+  rédaction documentaire. Chaque fichier généré a été relu, exécuté (tests Cucumber, builds Angular
+  dev/prod) et ajusté avant commit. »
+
+## 3. Section « Équipe et rôles » à mettre à jour (MUST)
+
+Dans `docs/livrable-3.md` section 2, le tableau actuel liste encore `Frontend Angular / REST / Auth`
+côté Layth. Luc a finalement fait tout ça. Nouvelle répartition proposée :
+
+| Membre | Contributions |
+| --- | --- |
+| Luc Charbonneau | Scaffolding Spring Boot, persistance JPA, Docker Compose multi-services (postgres + app + web), planificateur + endpoints admin, contrôleurs REST, sécurité Spring (auth/CORS/session), frontend Angular 18 (SPA complète), justification architecturale, hypothèses |
+| Layth Zoukaghe | Vidéo de démonstration, déclaration d'utilisation d'IA, relecture du document |
+
+## 4. Nice-to-have (optionnel)
+
+Les stubs suivants sont déjà couverts par les hypothèses 1 et 5 ; les remplacer est optionnel :
+
+- **Adaptateur CCN réel** : remplacer `InMemoryTrailRepositoryBean` par un adaptateur HTTP qui lit
+  l'API CCN et cache le résultat dans Postgres. Hypothèse 1 couvre déjà le cas « in-memory tant que
+  non intégré ».
+- **Adaptateur météo réel** : remplacer `UnavailableWeatherService` par un adaptateur HTTP (p. ex.
+  Open-Meteo). Hypothèse 5 couvre déjà le cas « indisponible ».
+
+## État actuel du projet (ce qui est déjà fait)
+
+### Backend
+- Spring Boot 3.3 + Kotlin 2.0 + JPA/Hibernate, profils `local` (H2), `docker` (Postgres), `jpa`.
+- Persistance JPA pour `Hike`, `Registration`, `Hiker`, codes d'invitation.
+- Contrôleurs REST sous `/api/hikes`, `/api/hikers`, `/api/trails`, `/api/auth`.
+- Auth Spring Security (login/logout/me) avec session + cookies, CORS pour `http://localhost:4200`.
+- Planificateur `@Scheduled` + endpoints admin `POST /admin/scheduler/close-hikes` et
+  `POST /admin/scheduler/send-reminders`.
+- Seeder : comptes de démo admin/organizer/hiker + code `CAIRN-INVITE`.
+- 46 scénarios Cucumber verts (`./gradlew test`).
+
+### Frontend
+- Angular 18 standalone components, routing, lazy loading.
+- Pages : login, inscription membre (code d'invitation), liste de randonnées avec filtres,
+  détail de randonnée (inscription/désinscription/annulation/fermeture), création de randonnée,
+  profil, admin (déclencheurs planificateur).
+- `AuthService` + `ApiService` avec `withCredentials` pour les cookies de session.
+- Build dev + prod passent.
+
+### Docker / Infra
+- `Dockerfile` backend (multi-stage, JRE 17).
+- `frontend/Dockerfile` (build node → nginx) + `frontend/nginx.conf` (proxy `/api` et `/admin`).
+- `docker-compose.yml` avec `postgres` + `app` + `web`, healthcheck Postgres, volume
+  `carhms-pg-data`.
+
+### Documentation
+- `docs/livrable-3.md` : hypothèses, justification architecturale, attributs de qualité, diagramme
+  de déploiement Mermaid, mapping barème.
+- `README.md` : instructions démarrage local + Docker Compose + frontend dev.

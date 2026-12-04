@@ -36,4 +36,13 @@ class Hiker internal constructor(
         val cert = certification ?: return false
         return cert.isValidOn(hikeDate) && cert.level.canOrganize(difficulty)
     }
+
+    companion object {
+        internal fun rehydrate(
+            id: HikerId,
+            profile: HikerProfile,
+            status: MembershipStatus,
+            certification: OrganizerCertification?,
+        ): Hiker = Hiker(id, profile, status, certification)
+    }
 }

@@ -99,4 +99,25 @@ class Hike internal constructor(
 
     fun notifiedHikerIds(): List<HikerId> =
         _registrations.filter { it.isActive }.map { it.hikerId }
+
+    companion object {
+        internal fun rehydrate(
+            id: HikeId,
+            organizerId: HikerId,
+            trailId: TrailId,
+            details: HikeDetails,
+            date: HikeDate,
+            registrationDeadline: RegistrationDeadline,
+            capacity: MaxParticipants,
+            status: HikeStatus,
+            cancellationReason: CancellationReason?,
+            registrations: List<Registration>,
+        ): Hike {
+            val hike = Hike(id, organizerId, trailId, details, date, registrationDeadline, capacity)
+            hike.status = status
+            hike.cancellationReason = cancellationReason
+            hike._registrations.addAll(registrations)
+            return hike
+        }
+    }
 }

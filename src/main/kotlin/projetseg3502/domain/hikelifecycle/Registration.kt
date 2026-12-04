@@ -29,4 +29,14 @@ class Registration internal constructor(
 
     val isActive: Boolean
         get() = status != RegistrationStatus.ANNULEE
+
+    companion object {
+        internal fun rehydrate(
+            id: RegistrationId,
+            hikerId: HikerId,
+            signUpDate: LocalDateTime,
+            status: RegistrationStatus,
+            position: WaitlistPosition?,
+        ): Registration = Registration(id, hikerId, signUpDate, status, position)
+    }
 }

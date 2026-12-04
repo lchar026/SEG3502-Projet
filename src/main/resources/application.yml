@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: car-hms
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+carhms:
+  scheduler:
+    close-hike-cron: "0 5 0 * * *"
+    reminder-cron: "0 0 8 * * *"
+
+logging:
+  level:
+    projetseg3502: INFO
