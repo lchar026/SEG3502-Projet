@@ -1,6 +1,8 @@
 # Livrable 3 — TODO Layth
 
-Luc a pris une plus grande part du scaffolding (backend complet + frontend) ; il te reste
+Salut Layth,
+
+J'ai pris une plus grande part du scaffolding (backend complet + frontend) ; il te reste
 essentiellement la **vidéo de démonstration** et quelques finitions rédactionnelles.
 
 ## 1. Vidéo de démonstration (MUST)
@@ -17,20 +19,20 @@ essentiellement la **vidéo de démonstration** et quelques finitions rédaction
   6. Se connecter en tant que **admin** (`admin@cairn.ca` / `admin123`), aller sur **Admin**, cliquer
      « Fermer les inscriptions arrivées à échéance » et « Envoyer les rappels (J-1) ».
   7. Montrer le dossier `/docs` et pointer `livrable-3.md` (justification architecturale).
-- **Livrer** : lien YouTube/Drive non-répertorié dans `docs/livrable-3.md` section finale.
+- **Livrer** : lien YouTube/Drive non-répertorié que tu ajouteras dans `docs/livrable-3.md` (section finale).
 
 ## 2. Déclaration d'utilisation de l'IA (MUST)
 
 - Annexe à ajouter dans `docs/livrable-3.md` (section 5).
-- Exigence uOttawa : lister les outils IA utilisés, pour quoi, et comment les sorties ont été vérifiées.
-- Suggestion : « Claude Code a été utilisé pour accélérer le scaffolding Spring Boot/Angular et la
-  rédaction documentaire. Chaque fichier généré a été relu, exécuté (tests Cucumber, builds Angular
-  dev/prod) et ajusté avant commit. »
+- Exigence uOttawa : lister les outils IA utilisés, pour quoi, et comment on a vérifié les sorties.
+- Suggestion de contenu : « Claude Code a été utilisé pour accélérer le scaffolding Spring Boot/Angular
+  et la rédaction documentaire. Chaque fichier généré a été relu, exécuté (tests Cucumber, builds
+  Angular dev/prod) et ajusté avant commit. »
 
 ## 3. Section « Équipe et rôles » à mettre à jour (MUST)
 
-Dans `docs/livrable-3.md` section 2, le tableau actuel liste encore `Frontend Angular / REST / Auth`
-côté Layth. Luc a finalement fait tout ça. Nouvelle répartition proposée :
+Dans `docs/livrable-3.md` section 2, le tableau actuel te liste encore sur `Frontend Angular / REST / Auth`.
+J'ai finalement fait tout ça moi-même. Nouvelle répartition proposée (à adapter si tu veux) :
 
 | Membre | Contributions |
 | --- | --- |
@@ -42,12 +44,12 @@ côté Layth. Luc a finalement fait tout ça. Nouvelle répartition proposée :
 Les stubs suivants sont déjà couverts par les hypothèses 1 et 5 ; les remplacer est optionnel :
 
 - **Adaptateur CCN réel** : remplacer `InMemoryTrailRepositoryBean` par un adaptateur HTTP qui lit
-  l'API CCN et cache le résultat dans Postgres. Hypothèse 1 couvre déjà le cas « in-memory tant que
+  l'API CCN et cache le résultat dans Postgres. L'hypothèse 1 couvre déjà le cas « in-memory tant que
   non intégré ».
 - **Adaptateur météo réel** : remplacer `UnavailableWeatherService` par un adaptateur HTTP (p. ex.
-  Open-Meteo). Hypothèse 5 couvre déjà le cas « indisponible ».
+  Open-Meteo). L'hypothèse 5 couvre déjà le cas « indisponible ».
 
-## État actuel du projet (ce qui est déjà fait)
+## État actuel du projet (ce que j'ai déjà fait)
 
 ### Backend
 - Spring Boot 3.3 + Kotlin 2.0 + JPA/Hibernate, profils `local` (H2), `docker` (Postgres), `jpa`.
@@ -77,3 +79,8 @@ Les stubs suivants sont déjà couverts par les hypothèses 1 et 5 ; les remplac
 - `docs/livrable-3.md` : hypothèses, justification architecturale, attributs de qualité, diagramme
   de déploiement Mermaid, mapping barème.
 - `README.md` : instructions démarrage local + Docker Compose + frontend dev.
+
+Ping-moi si tu as besoin que je filme la démo moi-même ou si tu veux que je t'aide sur la rédaction
+de l'annexe IA.
+
+— Luc
