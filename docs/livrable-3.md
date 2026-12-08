@@ -30,7 +30,7 @@ l'évaluateur du cours SEG 3502 et au personnel du club Cairn qui déploiera le 
 | Membre | Contributions |
 | --- | --- |
 | Luc Charbonneau | Scaffolding Spring Boot, persistance JPA (Hike, Hiker), Docker Compose + README, planificateur CloseHike/SendHikeReminder, justification architecturale, hypothèses |
-| Layth Zoukaghe | Frontend Angular, adaptateurs web (REST), services externes (CCN + météo), sécurité (auth/autorisation), maquettes UX + storyboards, déclaration IA + références |
+| Layth Zoukaghe | Frontend Angular, adaptateurs web (REST), services externes (CCN + météo), sécurité (auth/autorisation), maquettes UX + storyboards, déclaration IA + références + vidéo contribution et execution sur docker avec explication et démonstration live + revue de la totalité du code |
 
 ---
 
