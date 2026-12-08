@@ -163,4 +163,5 @@ Claude Code a été utilisé pour accélérer le scaffolding Spring Boot/Angular
 
 ## 6. Vidéo de démonstration
 
-Lien vers la démonstration vidéo (non répertoriée) : https://drive.google.com/file/d/1g5IsKo-AChT-ZUES-pkAzCgHPNRAtsjS/view
+Lien vers la démonstration vidéo (non répertoriée) : https://drive.google.com/file/d/1g5IsKo-AChT-ZUES-pkAzCgHPNRAtsjS/view?usp=sharing
+
