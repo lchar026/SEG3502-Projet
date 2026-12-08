@@ -84,3 +84,16 @@ Ping-moi si tu as besoin que je filme la démo moi-même ou si tu veux que je t'
 de l'annexe IA.
 
 — Luc
+
+
+Salut Luc,
+Tout est prêt de mon côté et poussé sur le repo ! Voici ce que j'ai fait et mis à jour :
+1. Vidéo de démonstration : J'ai tourné et mis en ligne la démo complète en non-répertorié (lancement docker compose up --build avec les 3 conteneurs, création de randonnées en tant qu'organizer, filtrage/inscription/annulation en tant que hiker, déclenchement des tâches planifiées en tant qu'admin, et tour rapide de docs/livrable-3.md). J'ai ajouté le lien dans la section finale de docs/livrable-3.md.
+2. Documentation (docs/livrable-3.md) :
+	• Mis à jour le tableau Équipe et rôles (section 2) avec la nouvelle répartition.
+	• Ajouté la Déclaration d'utilisation de l'IA (section 5) détaillant l'usage de Claude Code et nos vérifications.
+3. Petits correctifs techniques :
+	• Dans frontend/Dockerfile : remplacé npm ci par npm install car package-lock.json bloquait le build Docker.
+	• Dans frontend/src/app/hike-list.component.ts : ajouté l'import DatePipe qui manquait pour afficher la liste des randonnées sans erreur console.
+Tu peux jeter un œil rapide sur GitHub pour valider, mais normalement tout est bon pour la remise de demain !
+— Layth
