@@ -154,3 +154,13 @@ flowchart LR
 | Concurrence + diagramme de déploiement | Section 4.3 |
 | Docker Compose + README | `docker-compose.yml`, `Dockerfile`, `README.md` |
 | Correction fonctionnelle | `./gradlew test` (Cucumber, 46 scénarios verts) |
+
+## 5. Déclaration d'utilisation de l'IA
+
+Claude Code a été utilisé pour accélérer le scaffolding Spring Boot/Angular et la rédaction documentaire. Chaque fichier généré a été relu, exécuté (tests Cucumber, builds Angular dev/prod) et ajusté avant commit.
+
+---
+
+## 6. Vidéo de démonstration
+
+Lien vers la démonstration vidéo (non répertoriée) : https://drive.google.com/file/d/1g5IsKo-AChT-ZUES-pkAzCgHPNRAtsjS/view
